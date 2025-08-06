@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Universal Popup Generator — Create Beautiful Popups</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-light: #dbeafe;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --shadow: 0 8px 32px rgba(30,41,59,0.11);
+      --radius: 18px;
+      --radius-small: 12px;
+      --font-main: 'system-ui', sans-serif;
+      --transition: .18s cubic-bezier(.47,1.64,.41,.8);
+    }
+    body {
+      background: var(--gray-50);
+      font-family: var(--font-main);
+      margin: 0;
+      color: var(--gray-800);
+    }
+    .header {
+      background: var(--primary-light);
+      padding: 30px 0 20px 0;
+      text-align: center;
+      border-bottom: 1px solid var(--gray-200);
+      box-shadow: 0 2px 24px 0 rgba(30,41,59,0.04);
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 2.4rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .header p {
+      margin: 0;
+      color: var(--gray-700);
+      font-size: 1.08rem;
+    }
+    .main-wrap {
+      max-width: 710px;
+      margin: 32px auto 40px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      padding: 0 10px;
+    }
+    .card {
+      background: #fff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 22px 22px 22px;
+      margin-bottom: 0;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gray-800);
+      margin: 0;
+    }
+    .card-icon {
+      font-size: 1.45em;
+    }
+    .templates-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 2px;
+    }
+    .template-item {
+      background: var(--gray-100);
+      border-radius: var(--radius-small);
+      box-shadow: 0 1px 8px rgba(30,41,59,0.07);
+      padding: 18px 10px 14px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 110px;
+      transition: box-shadow var(--transition), background .16s;
+      border: 2px solid transparent;
+      min-width: 95px;
+      min-height: 85px;
+      user-select: none;
+    }
+    .template-item.active,
+    .template-item:hover {
+      background: var(--primary-light);
+      border: 2px solid var(--primary);
+      box-shadow: 0 3px 18px rgba(37,99,235,0.13);
+    }
+    .template-emoji {
+      font-size: 2em;
+      margin-bottom: 8px;
+    }
+    .template-name {
+      font-size: 1.05em;
+      font-weight: 500;
+      color: var(--gray-700);
+    }
+    .form-group {
+      margin-bottom: 18px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-label {
+      font-weight: 500;
+      font-size: 1.01em;
+      color: var(--gray-700);
+      margin-bottom: 2px;
+    }
+    .form-control, .color-input, .form-control:focus {
+      border: 1.2px solid var(--gray-300);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 1.04em;
+      font-family: var(--font-main);
+      background: var(--gray-50);
+      color: var(--gray-800);
+      outline: none;
+      transition: border var(--transition);
+    }
+    .form-control:focus, .color-input:focus {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    textarea.form-control { min-height: 38px; }
+    .color-input {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1.5px solid var(--gray-200);
+      box-shadow: 0 2px 6px #dbeafe10;
+    }
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .checkbox {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .settings-hidden { display: none !important; }
+    .form-row { display: flex; flex-direction: column; gap: 0; margin-bottom: 0; }
+    .btn-row {
+      display: flex;
+      gap: 13px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 9px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1.08em;
+      cursor: pointer;
+      background: var(--gray-100);
+      color: var(--gray-800);
+      box-shadow: 0 2px 10px #dbeafe10;
+      transition: background var(--transition), color .18s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-secondary { background: var(--gray-300); color: var(--gray-800);}
+    .btn-outline {
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      background: #fff;
+    }
+    .btn-outline:hover, .btn-primary:hover, .btn-success:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+    .btn:active { filter: brightness(.97);}
+    .btn[disabled] { opacity: 0.55; pointer-events: none; }
+    .code-panel { padding: 0 !important; }
+    .code-container {
+      padding: 20px 18px 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: var(--gray-50);
+      border-radius: var(--radius);
+    }
+    .code-output {
+      width: 100%;
+      min-height: 160px;
+      font-family: 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
+      font-size: 1em;
+      background: #f9fafb;
+      color: #374151;
+      border: 1px solid var(--gray-300);
+      border-radius: 7px;
+      padding: 12px 10px;
+      resize: vertical;
+    }
+    .notification {
+      position: fixed;
+      left: 50%; top: 24px; transform: translateX(-50%) scale(.98);
+      background: #fff;
+      color: var(--primary);
+      padding: 13px 32px;
+      border-radius: 12px;
+      box-shadow: 0 6px 44px #2563eb16;
+      opacity: 0; z-index: 111111;
+      font-weight: 600; font-size: 1.06em;
+      transition: all .22s cubic-bezier(.47,1.64,.41,.8);
+      pointer-events: none;
+    }
+    .notification.success { border-left: 4px solid var(--success);}
+    .notification.error { border-left: 4px solid var(--error); color: var(--error);}
+    .notification.show { opacity: 1; transform: translateX(-50%) scale(1); }
+    .preview-overlay {
+      position: fixed; inset: 0;
+      background: rgba(30,41,59,0.13);
+      z-index: 100000;
+      display: flex; align-items: center; justify-content: center;
+      animation: fadeBgIn .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes fadeBgIn { from { opacity: 0; } to { opacity: 1; } }
+    @media (max-width: 650px) {
+      .main-wrap { padding: 0 4vw;}
+      .card { padding: 13px 3px 11px 3px;}
+      .templates-grid { gap: 7px;}
+      .template-item { min-width: 90px;}
+    }
+    @media (max-width: 450px) {
+      .header { padding: 10px 0 5px 0;}
+      .header h1 { font-size: 1.2rem;}
+      .card-header { margin-bottom: 7px;}
+      .main-wrap { gap: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🚀 Popup Generator</h1>
+    <p>Create stunning popups in seconds</p>
+  </div>
+  <div class="main-wrap">
+    <!-- Templates -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">🎨</span>
+        <h2 class="card-title">Templates</h2>
+      </div>
+      <div class="templates-grid" id="templatesGrid"></div>
+    </div>
+    <!-- Content Settings -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">✏️</span>
+        <h2 class="card-title">Content</h2>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input type="text" class="form-control" id="popupTitle" placeholder="Enter your title...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Message</label>
+        <textarea class="form-control" id="popupMessage" placeholder="Your message here..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Button Text</label>
+        <input type="text" class="form-control" id="buttonText" placeholder="Get Started">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Button Link</label>
+        <input type="url" class="form-control" id="buttonLink" placeholder="https://example.com">
+      </div>
+      <div class="checkbox-group">
+        <input type="checkbox" class="checkbox" id="addImage">
+        <label for="addImage" class="form-label">Add Image</label>
+      </div>
+      <div class="form-group settings-hidden" id="imageSettings">
+        <label class="form-label">Image URL</label>
+        <input type="url" class="form-control" id="imageUrl" placeholder="https://example.com/image.jpg">
+      </div>
+      <div class="checkbox-group">
+        <input type="checkbox" class="checkbox" id="addSubtext">
+        <label for="addSubtext" class="form-label">Add Subtext</label>
+      </div>
+      <div class="form-group settings-hidden" id="subtextSettings">
+        <label class="form-label">Additional Text</label>
+        <textarea class="form-control" id="subtextContent" rows="2" placeholder="Enter additional information..."></textarea>
+      </div>
+    </div>
+    <!-- Design Settings -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">🎨</span>
+        <h2 class="card-title">Design</h2>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Width (px)</label>
+        <input type="number" class="form-control" id="popupWidth" value="420" min="280" max="800">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Position</label>
+        <select class="form-control" id="popupPosition">
+          <option value="center">Center</option>
+          <option value="bottom-right">Bottom Right</option>
+          <option value="bottom-left">Bottom Left</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Background</label>
+        <input type="color" class="color-input" id="backgroundColor" value="#ffffff">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Text Color</label>
+        <input type="color" class="color-input" id="textColor" value="#1f2937">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Button Color</label>
+        <input type="color" class="color-input" id="buttonColor" value="#2563eb">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Font Family</label>
+        <select class="form-control" id="fontFamily">
+          <option value="system-ui, sans-serif">System UI</option>
+          <option value="Arial, sans-serif">Arial</option>
+          <option value="Georgia, serif">Georgia</option>
+          <option value="'Courier New', monospace">Courier New</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Headline Size</label>
+        <select class="form-control" id="headlineSize">
+          <option value="24">24px (Default)</option>
+          <option value="32">32px</option>
+          <option value="28">28px</option>
+          <option value="20">20px</option>
+          <option value="18">18px</option>
+          <option value="16">16px</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Message Size</label>
+        <select class="form-control" id="messageSize">
+          <option value="16">16px (Default)</option>
+          <option value="20">20px</option>
+          <option value="18">18px</option>
+          <option value="14">14px</option>
+          <option value="12">12px</option>
+        </select>
+      </div>
+    </div>
+    <!-- Countdown for Discount -->
+    <div class="card settings-hidden" id="countdownCard">
+      <div class="card-header">
+        <span class="card-icon">⏳</span>
+        <h2 class="card-title">Discount Countdown</h2>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Countdown Time (seconds)</label>
+        <input type="number" class="form-control" id="countdownTime" value="120" min="5" max="3600">
+      </div>
+    </div>
+    <!-- Trigger Settings -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">⚡</span>
+        <h2 class="card-title">Triggers</h2>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Show popup when</label>
+        <select class="form-control" id="triggerType">
+          <option value="time">After delay</option>
+          <option value="scroll">Scroll 50%</option>
+          <option value="exit">Exit intent</option>
+          <option value="click">Button click</option>
+        </select>
+      </div>
+      <div class="trigger-panel">
+        <div id="delaySettings">
+          <div class="form-group">
+            <label class="form-label">Delay (seconds)</label>
+            <input type="number" class="form-control" id="delayTime" value="3" min="1" max="60">
+          </div>
+        </div>
+        <div id="clickSettings" class="settings-hidden">
+          <div class="form-group">
+            <label class="form-label">Button ID</label>
+            <input type="text" class="form-control" value="triggerPopup" readonly>
+            <small style="color: var(--gray-500); margin-top: 4px; display: block;">
+              Add: &lt;button id="triggerPopup"&gt;Open&lt;/button&gt;
+            </small>
+          </div>
+        </div>
+      </div>
+      <div class="checkbox-group">
+        <input type="checkbox" class="checkbox" id="showOnce">
+        <label for="showOnce">Show only once</label>
+      </div>
+      <div class="checkbox-group">
+        <input type="checkbox" class="checkbox" id="closeOnEsc" checked>
+        <label for="closeOnEsc">Close with ESC key</label>
+      </div>
+    </div>
+    <!-- Actions -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">🚀</span>
+        <h2 class="card-title">Actions</h2>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-outline" id="previewBtn">
+          <span>👁️</span> Preview
+        </button>
+        <button class="btn btn-success" id="generateBtn">
+          <span>⚡</span> Generate
+        </button>
+      </div>
+      <div class="form-group" style="margin-top: 20px;">
+        <label class="form-label">Custom CSS</label>
+        <textarea class="form-control" id="customCSS" rows="3" placeholder="/* Your custom styles */"></textarea>
+      </div>
+      <button class="btn btn-secondary" id="resetBtn" style="width: 100%; margin-top: 16px;">
+        <span>🔄</span> Reset All
+      </button>
+    </div>
+    <!-- Generated Code -->
+    <div class="card code-panel">
+      <div class="card-header">
+        <span class="card-icon">💻</span>
+        <h2 class="card-title">Generated Code</h2>
+      </div>
+      <div class="code-container">
+        <textarea class="code-output" id="codeOutput" readonly placeholder="Click 'Generate' to create your popup code..."></textarea>
+        <button class="btn btn-primary" onclick="copyToClipboard()" style="margin-top: 16px; width: 100%;">
+          <span>📋</span> Copy Code
+        </button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Popup templates
+    const templates = {
+      discount: {
+        emoji: '🎁',
+        name: 'Discount',
+        title: 'Special Offer!',
+        message: 'Get 25% off your first order. Limited time only!',
+        buttonText: 'Claim Discount',
+        buttonLink: '#discount',
+        buttonColor: '#dc2626',
+        backgroundColor: '#ffffff',
+        textColor: '#1f2937'
+      },
+      newsletter: {
+        emoji: '📧',
+        name: 'Newsletter',
+        title: 'Stay Updated',
+        message: 'Subscribe to our newsletter for exclusive content and updates.',
+        buttonText: 'Subscribe Now',
+        buttonLink: '#subscribe',
+        buttonColor: '#059669',
+        backgroundColor: '#ffffff',
+        textColor: '#1f2937'
+      },
+      cookies: {
+        emoji: '🍪',
+        name: 'Cookie Bar',
+        title: 'We use cookies',
+        message: 'This website uses cookies to enhance your browsing experience and provide personalized content.',
+        buttonText: 'Accept All',
+        buttonLink: 'javascript:void(0)',
+        buttonColor: '#2563eb',
+        backgroundColor: '#ffffff',
+        textColor: '#374151'
+      },
+      welcome: {
+        emoji: '👋',
+        name: 'Welcome',
+        title: 'Welcome!',
+        message: 'Thanks for visiting our website. Discover amazing features and content.',
+        buttonText: 'Get Started',
+        buttonLink: '#welcome',
+        buttonColor: '#7c3aed',
+        backgroundColor: '#ffffff',
+        textColor: '#1f2937'
+      },
+      warning: {
+        emoji: '⚠️',
+        name: 'Alert',
+        title: 'Important Notice',
+        message: 'Please read this important information before continuing.',
+        buttonText: 'I Understand',
+        buttonLink: '#alert',
+        buttonColor: '#d97706',
+        backgroundColor: '#fffbeb',
+        textColor: '#92400e'
+      },
+      custom: {
+        emoji: '🛠️',
+        name: 'Custom',
+        title: 'Welcome to Popup Generator!',
+        message: 'Use this tool to design beautiful popups for your website. Pick a template or create your own custom popup. Adjust design and triggers below!',
+        buttonText: 'Show Me',
+        buttonLink: '#custom',
+        buttonColor: '#2563eb',
+        backgroundColor: '#ffffff',
+        textColor: '#1f2937'
+      }
+    };
+    let currentTemplate = 'custom';
+    let availableJsLib = null; // Will store the working JS library URL
+
+    // Check JS library availability
+    async function checkJsLibraries() {
+      const libraries = [
+        'https://unpkg.com/popup-stats@1.0.0/index.js',
+        'https://cdn.jsdelivr.net/npm/popup-stats@1.0.0/index.js',
+        'https://cdn.statically.io/gh/alexwriter2026/popup/main/popup-st.js'
+      ];
+      
+      for (const lib of libraries) {
+        try {
+          const response = await fetch(lib, { method: 'HEAD' });
+          if (response.status === 200) {
+            availableJsLib = lib;
+            break;
+          }
+        } catch (error) {
+          continue;
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      checkJsLibraries(); // Check available JS library
+      renderTemplates();
+      setupEventListeners();
+      selectTemplate('custom');
+      updateTriggerSettings();
+    });
+
+    function renderTemplates() {
+      const grid = document.getElementById('templatesGrid');
+      grid.innerHTML = '';
+      Object.entries(templates).forEach(([key, template]) => {
+        const item = document.createElement('div');
+        item.className = 'template-item';
+        item.dataset.template = key;
+        item.innerHTML = `
+          <span class="template-emoji">${template.emoji}</span>
+          <div class="template-name">${template.name}</div>
+        `;
+        item.addEventListener('click', () => selectTemplate(key));
+        grid.appendChild(item);
+      });
+    }
+
+    function selectTemplate(templateKey) {
+      currentTemplate = templateKey;
+      document.querySelectorAll('.template-item').forEach(item => {
+        item.classList.remove('active');
+      });
+      document.querySelector(`[data-template="${templateKey}"]`).classList.add('active');
+      const template = templates[templateKey];
+      document.getElementById('popupTitle').value = template.title;
+      document.getElementById('popupMessage').value = template.message;
+      document.getElementById('buttonText').value = template.buttonText;
+      document.getElementById('buttonLink').value = template.buttonLink;
+      document.getElementById('buttonColor').value = template.buttonColor;
+      document.getElementById('backgroundColor').value = template.backgroundColor;
+      document.getElementById('textColor').value = template.textColor;
+      // Discount countdown
+      if (templateKey === 'discount') {
+        document.getElementById('countdownCard').classList.remove('settings-hidden');
+      } else {
+        document.getElementById('countdownCard').classList.add('settings-hidden');
+      }
+      generateCode();
+    }
+
+    function setupEventListeners() {
+      // Form inputs
+      const inputs = [
+        'popupTitle', 'popupMessage', 'buttonText', 'buttonLink', 'popupWidth',
+        'popupPosition', 'backgroundColor', 'textColor', 'buttonColor', 'fontFamily',
+        'headlineSize', 'messageSize', 'animation', 'imageUrl', 'delayTime',
+        'customCSS', 'countdownTime', 'subtextContent'
+      ];
+      inputs.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) {
+          element.addEventListener('input', generateCode);
+          element.addEventListener('change', generateCode);
+        }
+      });
+      document.getElementById('addImage').addEventListener('change', function() {
+        document.getElementById('imageSettings').classList.toggle('settings-hidden', !this.checked);
+        generateCode();
+      });
+      document.getElementById('addSubtext').addEventListener('change', function() {
+        document.getElementById('subtextSettings').classList.toggle('settings-hidden', !this.checked);
+        generateCode();
+      });
+      document.getElementById('triggerType').addEventListener('change', function() {
+        updateTriggerSettings();
+        generateCode();
+      });
+      document.getElementById('previewBtn').addEventListener('click', showPreview);
+      document.getElementById('generateBtn').addEventListener('click', function() {
+        generateCode();
+        showNotification('Code generated successfully!', 'success');
+      });
+      document.getElementById('resetBtn').addEventListener('click', resetAll);
+    }
+
+    function updateTriggerSettings() {
+      const triggerType = document.getElementById('triggerType').value;
+      document.getElementById('delaySettings').classList.toggle('settings-hidden', triggerType !== 'time');
+      document.getElementById('clickSettings').classList.toggle('settings-hidden', triggerType !== 'click');
+    }
+
+    function generateCode() {
+      const config = getConfig();
+      const code = createPopupHTML(config);
+      document.getElementById('codeOutput').value = code;
+    }
+
+    function getConfig() {
+      const isCookieBar = currentTemplate === 'cookies';
+      const position = document.getElementById('popupPosition').value;
+      return {
+        title: document.getElementById('popupTitle').value,
+        message: document.getElementById('popupMessage').value,
+        buttonText: document.getElementById('buttonText').value,
+        buttonLink: document.getElementById('buttonLink').value,
+        width: document.getElementById('popupWidth').value,
+        position: position,
+        backgroundColor: document.getElementById('backgroundColor').value,
+        textColor: document.getElementById('textColor').value,
+        buttonColor: document.getElementById('buttonColor').value,
+        fontFamily: document.getElementById('fontFamily').value,
+        headlineSize: document.getElementById('headlineSize').value,
+        messageSize: document.getElementById('messageSize').value,
+        animation: document.getElementById('animation') ? document.getElementById('animation').value : 'fadeIn',
+        hasImage: document.getElementById('addImage').checked,
+        imageUrl: document.getElementById('imageUrl').value,
+        hasSubtext: document.getElementById('addSubtext').checked,
+        subtextContent: document.getElementById('subtextContent').value,
+        triggerType: document.getElementById('triggerType').value,
+        delayTime: document.getElementById('delayTime').value,
+        showOnce: document.getElementById('showOnce').checked,
+        closeOnEsc: document.getElementById('closeOnEsc').checked,
+        customCSS: document.getElementById('customCSS').value,
+        isCookieBar: isCookieBar,
+        isCornerPosition: position !== 'center',
+        countdownTime: +((document.getElementById('countdownTime') && !document.getElementById('countdownCard').classList.contains('settings-hidden')) ? document.getElementById('countdownTime').value : 0),
+        showCountdown: currentTemplate === 'discount'
+      };
+    }
+
+    function createPopupHTML(config) {
+      const isSmallCorner = config.isCookieBar && config.isCornerPosition;
+      let positionCSS = '';
+      if (isSmallCorner) {
+        positionCSS = `
+  position: fixed; z-index: 999999;
+  ${config.position === 'bottom-right' ? 'bottom: 20px; right: 20px;' : 'bottom: 20px; left: 20px;'}
+  max-width: 380px; opacity: 0; visibility: hidden;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);`;
+      } else {
+        positionCSS = `
+  position: fixed; z-index: 999999; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px);
+  opacity: 0; visibility: hidden;
+  transition: all 0.3s ease;`;
+      }
+      const contentPadding = isSmallCorner ? '16px 20px' : '32px';
+      const titleSize = config.headlineSize + 'px';
+      const messageSize = config.messageSize + 'px';
+      const buttonPadding = isSmallCorner ? '10px 16px' : '12px 24px';
+      const textAlign = isSmallCorner ? 'left' : 'center';
+      const imageHTML = config.hasImage && config.imageUrl ?
+        `<img src="${config.imageUrl}" style="max-width: ${isSmallCorner ? '100px' : '200px'}; max-height: ${isSmallCorner ? '60px' : '120px'}; margin-bottom: 16px; border-radius: 8px; object-fit: cover;">` : '';
+      const subtextHTML = config.hasSubtext && config.subtextContent ?
+        `<p class="popup-subtext" style="margin: 0 0 ${isSmallCorner ? '12px' : '20px'} 0; font-size: ${isSmallCorner ? '12px' : '14px'}; line-height: 1.4; opacity: 0.8; color: ${config.textColor};">${config.subtextContent}</p>` : '';
+      const closeButtonHTML = `<button class="popup-close" onclick="closePopup()" style="position: absolute; top: ${isSmallCorner ? '8px' : '12px'}; right: ${isSmallCorner ? '10px' : '16px'}; background: none; border: none; font-size: ${isSmallCorner ? '18px' : '22px'}; cursor: pointer; color: ${config.textColor}; opacity: 0.7; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.2s;">&times;</button>`;
+      const cookieLogic = config.isCookieBar ? `
+if (localStorage.getItem('cookiesAccepted') === 'true') {
+  popupShown = true;
+}
+function acceptCookies() {
+  localStorage.setItem('cookiesAccepted', 'true');
+  closePopup();
+}` : '';
+      const buttonAction = config.isCookieBar ? 'onclick="acceptCookies()"' : 'onclick="closePopup()"';
+      const backdropClick = isSmallCorner ? '' : `
+document.getElementById('universalPopup').addEventListener('click', function(e) {
+  if (e.target === this) closePopup();
+});`;
+      const bodyOverflow = isSmallCorner ? '' : `
+  document.body.style.overflow = 'hidden';`;
+      const bodyOverflowRestore = isSmallCorner ? '' : `
+  document.body.style.overflow = '';`;
+      const triggerScript = getTriggerScript(config);
+      // Countdown timer for Discount template
+      const countdownHTML = config.showCountdown ? `<div id="popupCountdown" style="font-size:18px;font-weight:600;color:${config.buttonColor};margin-bottom:18px;"></div>` : '';
+      // JS Library link
+      const jsLibraryScript = availableJsLib ? `<script src="${availableJsLib}"><\/script>` : '';
+      
+      return `<!-- Universal Popup Generator -->
+${jsLibraryScript}
+<div id="universalPopup">
+  <div class="popup-content">
+    ${closeButtonHTML}
+    ${imageHTML}
+    <h2 class="popup-title">${config.title}</h2>
+    <p class="popup-message">${config.message}</p>
+    ${subtextHTML}
+    ${countdownHTML}
+    <a href="${config.buttonLink}" class="popup-button" ${buttonAction}>
+      ${config.buttonText}
+    </a>
+  </div>
+</div>
+<style>
+#universalPopup {${positionCSS}
+}
+#universalPopup.show {
+  opacity: 1;
+  visibility: visible;
+}
+.popup-content {
+  background: ${config.backgroundColor};
+  color: ${config.textColor};
+  padding: ${contentPadding};
+  border-radius: ${isSmallCorner ? '12px' : '16px'};
+  text-align: ${textAlign};
+  width: ${isSmallCorner ? 'auto' : config.width + 'px'};
+  max-width: 90vw;
+  position: relative;
+  font-family: ${config.fontFamily};
+  box-shadow: ${isSmallCorner ? '0 10px 40px rgba(0, 0, 0, 0.15)' : '0 25px 80px rgba(0, 0, 0, 0.3)'};
+  transform: ${isSmallCorner ? 'translateY(20px)' : 'scale(0.9) translateY(20px)'};
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border: ${isSmallCorner ? '1px solid rgba(0, 0, 0, 0.1)' : 'none'};
+}
+#universalPopup.show .popup-content {
+  transform: ${isSmallCorner ? 'translateY(0)' : 'scale(1) translateY(0)'};
+}
+.popup-close:hover {
+  opacity: 1;
+  background: rgba(0, 0, 0, 0.1);
+  transform: scale(1.1);
+}
+.popup-title {
+  margin: 0 0 ${isSmallCorner ? '8px' : '16px'} 0;
+  font-size: ${titleSize};
+  font-weight: 700;
+  line-height: 1.3;
+}
+.popup-message {
+  margin: 0 0 ${isSmallCorner ? '16px' : '24px'} 0;
+  font-size: ${messageSize};
+  line-height: 1.5;
+  opacity: 0.9;
+}
+.popup-button {
+  display: inline-block;
+  padding: ${buttonPadding};
+  background: ${config.buttonColor};
+  color: white;
+  text-decoration: none;
+  border-radius: ${isSmallCorner ? '8px' : '10px'};
+  font-weight: 600;
+  font-size: ${isSmallCorner ? '14px' : '15px'};
+  transition: all 0.2s ease;
+  border: none;
+  cursor: pointer;
+}
+.popup-button:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+${config.customCSS || ''}
+</style>
+<script>
+let popupShown = ${config.showOnce ? 'localStorage.getItem("popupShown") === "true"' : 'false'};
+${cookieLogic}
+function showPopup() {
+  if (popupShown) return;
+  const popup = document.getElementById('universalPopup');
+  popup.classList.add('show');${bodyOverflow}
+  ${config.showOnce ? 'localStorage.setItem("popupShown", "true");' : ''}
+  popupShown = true;
+  ${config.showCountdown ? 'if(window.startCountdown) startCountdown();' : ''}
+}
+function closePopup() {
+  const popup = document.getElementById('universalPopup');
+  popup.classList.remove('show');${bodyOverflowRestore}
+}
+${backdropClick}
+${config.closeOnEsc ? `
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closePopup();
+});
+` : ''}
+${triggerScript}
+${config.showCountdown ? `
+var countdownTime = ${config.countdownTime};
+var countdownInterval;
+function startCountdown() {
+  var cd = document.getElementById('popupCountdown');
+  var btn = document.querySelector('#universalPopup .popup-button');
+  function update() {
+    if (!cd) return;
+    if (countdownTime <= 0) {
+      cd.textContent = 'Expired!';
+      if (btn) { btn.disabled = true; btn.style.opacity = 0.65; btn.textContent = 'Expired!'; }
+      clearInterval(countdownInterval);
+      return;
+    }
+    var m = Math.floor(countdownTime / 60), s = countdownTime % 60;
+    cd.textContent = '⏳ ' + m + ':' + (s<10?'0':'') + s + ' left';
+    countdownTime--;
+  }
+  update();
+  countdownInterval = setInterval(update,1000);
+}
+document.addEventListener('DOMContentLoaded',function(){ if(window.startCountdown) startCountdown();});
+` : ''}
+<\/script>
+<!-- End Universal Popup -->`;
+    }
+
+    function getTriggerScript(config) {
+      switch (config.triggerType) {
+        case 'time':
+          return `
+setTimeout(showPopup, ${config.delayTime * 1000});`;
+        case 'scroll':
+          return `
+let scrollTriggered = false;
+window.addEventListener('scroll', function() {
+  if (!scrollTriggered && window.scrollY / (document.body.scrollHeight - window.innerHeight) >= 0.5) {
+    showPopup();
+    scrollTriggered = true;
+  }
+});`;
+        case 'exit':
+          return `
+let exitTriggered = false;
+document.addEventListener('mouseleave', function(e) {
+  if (!exitTriggered && e.clientY <= 0) {
+    showPopup();
+    exitTriggered = true;
+  }
+});`;
+        case 'click':
+          return `
+document.addEventListener('DOMContentLoaded', function() {
+  const trigger = document.getElementById('triggerPopup');
+  if (trigger) {
+    trigger.addEventListener('click', showPopup);
+  }
+});`;
+        default:
+          return `setTimeout(showPopup, 3000);`;
+      }
+    }
+
+    function showPreview() {
+      const config = getConfig();
+      const isSmallCorner = config.isCookieBar && config.isCornerPosition;
+      const existing = document.getElementById('popupPreview');
+      if (existing) existing.remove();
+      const preview = document.createElement('div');
+      preview.id = 'popupPreview';
+      const titleSize = config.headlineSize + 'px';
+      const messageSize = config.messageSize + 'px';
+      const countdownHTML = config.showCountdown ? `<div id="popupCountdown" style="font-size:18px;font-weight:600;color:${config.buttonColor};margin-bottom:18px;"></div>` : '';
+      const subtextHTML = config.hasSubtext && config.subtextContent ?
+        `<p style="margin: 0 0 ${config.position === 'center' ? '20px' : '12px'} 0; font-size: ${config.position === 'center' ? '14px' : '12px'}; line-height: 1.4; opacity: 0.8; color: ${config.textColor};">${config.subtextContent}</p>` : '';
+      
+      // Handle different positions properly in preview
+      if (config.position === 'center') {
+        preview.className = 'preview-overlay';
+        preview.innerHTML = `
+          <div style="background: ${config.backgroundColor}; color: ${config.textColor}; padding: 32px; border-radius: 16px; text-align: center; width: ${config.width}px; max-width: 90vw; position: relative; font-family: ${config.fontFamily}; box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3); animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);">
+            <button onclick="this.closest('#popupPreview').remove(); document.body.style.overflow = ''" style="position: absolute; top: 12px; right: 16px; background: none; border: none; font-size: 22px; cursor: pointer; color: ${config.textColor}; opacity: 0.7; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">&times;</button>
+            ${config.hasImage && config.imageUrl ? `<img src="${config.imageUrl}" style="max-width: 200px; max-height: 120px; margin-bottom: 16px; border-radius: 8px; object-fit: cover;">` : ''}
+            <h2 style="margin: 0 0 16px 0; font-size: ${titleSize}; font-weight: 700;">${config.title}</h2>
+            <p style="margin: 0 0 24px 0; font-size: ${messageSize}; opacity: 0.9; line-height: 1.5;">${config.message}</p>
+            ${subtextHTML}
+            ${countdownHTML}
+            <button id="popupBtnPreview" onclick="showNotification('${config.isCookieBar ? 'Cookies accepted!' : 'Button clicked!'}', 'success')" style="padding: 12px 24px; background: ${config.buttonColor}; color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px;">${config.buttonText}</button>
+          </div>
+        `;
+        preview.addEventListener('click', function(e) {
+          if (e.target === this) {
+            this.remove();
+            document.body.style.overflow = '';
+          }
+        });
+        document.body.style.overflow = 'hidden';
+      } else {
+        // Bottom corner positions
+        const positionStyle = config.position === 'bottom-right' ? 'bottom: 20px; right: 20px;' : 'bottom: 20px; left: 20px;';
+        preview.innerHTML = `
+          <div style="position: fixed; z-index: 100000; ${positionStyle} max-width: 380px;">
+            <div style="background: ${config.backgroundColor}; color: ${config.textColor}; padding: 16px 20px; border-radius: 12px; position: relative; font-family: ${config.fontFamily}; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15); border: 1px solid rgba(0, 0, 0, 0.1); animation: slideInUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);">
+              <button onclick="this.closest('#popupPreview').remove()" style="position: absolute; top: 8px; right: 10px; background: none; border: none; font-size: 18px; cursor: pointer; color: ${config.textColor}; opacity: 0.7; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">&times;</button>
+              ${config.hasImage && config.imageUrl ? `<img src="${config.imageUrl}" style="max-width: 100px; max-height: 60px; margin-bottom: 8px; border-radius: 8px; object-fit: cover;">` : ''}
+              <h2 style="margin: 0 0 8px 0; font-size: ${titleSize}; font-weight: 700; text-align: left;">${config.title}</h2>
+              <p style="margin: 0 0 16px 0; font-size: ${messageSize}; opacity: 0.9; text-align: left; line-height: 1.5;">${config.message}</p>
+              ${subtextHTML}
+              ${countdownHTML}
+              <button id="popupBtnPreview" onclick="showNotification('${config.isCookieBar ? 'Cookies accepted!' : 'Button clicked!'}', 'success')" style="padding: 10px 16px; background: ${config.buttonColor}; color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px;">${config.buttonText}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes slideInUp {
+          from { transform: translateY(30px); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes popIn {
+          from { transform: scale(0.8) translateY(20px); opacity: 0; }
+          to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+      `;
+      document.head.appendChild(style);
+      document.body.appendChild(preview);
+      
+      // Handle countdown timer in preview
+      if (config.showCountdown) {
+        var previewCountdown = config.countdownTime;
+        var cd = preview.querySelector('#popupCountdown');
+        var btn = preview.querySelector('#popupBtnPreview');
+        function updatePreviewCountdown() {
+          if (!cd) return;
+          if (previewCountdown <= 0) {
+            cd.textContent = 'Expired!';
+            if (btn) { btn.disabled = true; btn.style.opacity = 0.65; btn.textContent = 'Expired!'; }
+            clearInterval(previewCountdownInt);
+            return;
+          }
+          var m = Math.floor(previewCountdown / 60), s = previewCountdown % 60;
+          cd.textContent = '⏳ ' + m + ':' + (s<10?'0':'') + s + ' left';
+          previewCountdown--;
+        }
+        updatePreviewCountdown();
+        var previewCountdownInt = setInterval(updatePreviewCountdown, 1000);
+        preview.addEventListener('remove', function(){clearInterval(previewCountdownInt);});
+      }
+      
+      setTimeout(() => {
+        if (document.head.contains(style)) {
+          document.head.removeChild(style);
+        }
+      }, 500);
+    }
+
+    function resetAll() {
+      if (confirm('Reset all settings to default?')) {
+        selectTemplate('custom');
+        document.getElementById('addImage').checked = false;
+        document.getElementById('imageSettings').classList.add('settings-hidden');
+        document.getElementById('addSubtext').checked = false;
+        document.getElementById('subtextSettings').classList.add('settings-hidden');
+        document.getElementById('popupWidth').value = '420';
+        document.getElementById('popupPosition').value = 'center';
+        document.getElementById('fontFamily').value = 'system-ui, sans-serif';
+        document.getElementById('headlineSize').value = '24';
+        document.getElementById('messageSize').value = '16';
+        if(document.getElementById('animation')) document.getElementById('animation').value = 'fadeIn';
+        document.getElementById('triggerType').value = 'time';
+        document.getElementById('delayTime').value = '3';
+        document.getElementById('showOnce').checked = false;
+        document.getElementById('closeOnEsc').checked = true;
+        document.getElementById('customCSS').value = '';
+        document.getElementById('countdownTime').value = '120';
+        document.getElementById('countdownCard').classList.add('settings-hidden');
+        updateTriggerSettings();
+        generateCode();
+        showNotification('Settings reset successfully!', 'success');
+      }
+    }
+
+    function copyToClipboard() {
+      const codeOutput = document.getElementById('codeOutput');
+      codeOutput.select();
+      codeOutput.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showNotification('Code copied to clipboard!', 'success');
+      } catch (err) {
+        showNotification('Failed to copy code', 'error');
+      }
+    }
+
+    function showNotification(message, type = 'success') {
+      const notification = document.createElement('div');
+      notification.className = `notification ${type}`;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      setTimeout(() => notification.classList.add('show'), 100);
+      setTimeout(() => {
+        notification.classList.remove('show');
+        setTimeout(() => {
+          if (document.body.contains(notification)) {
+            document.body.removeChild(notification);
+          }
+        }, 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
